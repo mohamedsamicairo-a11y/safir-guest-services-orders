@@ -1103,7 +1103,7 @@
 
   function renderIssues(){
     if (mode === "feedback") $("details").setAttribute("placeholder", (depts.restaurant ? T.detailsPhRestaurant : T.detailsPhFb)[lang]);
-    if (mode !== "feedback" || !Object.keys(depts).length){ issueBox.className = ""; return; }
+    if (mode !== "feedback" || Object.keys(depts).length !== 1){ issues = {}; issueBox.className = ""; return; }
     issueBox.className = "show";
     issueChips.innerHTML = "";
     DEPTS.forEach(function(d){
