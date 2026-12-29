@@ -364,9 +364,12 @@
   #offersBox .booking-note{background:linear-gradient(180deg,#2e160a,#160b04);border:1px solid #8a5a2b;color:#e8c98a}
 
   /* Room service + maintenance: same Safir palette and controls */
-  .mode-row{grid-template-columns:repeat(3,1fr)}
-  .mode-row .mode-btn:nth-child(4){grid-column:1/2}
-  .mode-row .mode-btn:nth-child(5){grid-column:2/4}
+  html,body{overflow-x:hidden}
+  .mode-row{grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
+  .mode-row .mode-btn{grid-column:span 2;min-width:0;overflow:hidden}
+  .mode-row .mode-btn .mt{min-width:0;max-width:100%}
+  .mode-row .mode-btn .mt b,.mode-row .mode-btn .mt small{overflow-wrap:anywhere}
+  .mode-row .mode-btn:nth-child(4),.mode-row .mode-btn:nth-child(5){grid-column:span 3}
   .order-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:none}
   .order-tabs::-webkit-scrollbar{display:none}
   .order-tab{flex:1 0 auto;border:1.5px solid var(--line);background:var(--surface-2);border-radius:999px;padding:9px 13px;font-weight:700;color:var(--muted)}
