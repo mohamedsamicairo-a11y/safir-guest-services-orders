@@ -391,7 +391,7 @@
   .qty output{min-width:20px;text-align:center;font-weight:800}
   .order-summary{margin-top:16px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface-2);padding:14px 15px}
   .order-summary h3{margin:0 0 9px;color:var(--brand);font-size:17px}
-  .order-summary-row{display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-bottom:1px solid var(--line)}
+  .order-summary-group{padding:7px 0;border-bottom:1px solid var(--line)}.order-summary-group>b{display:block;color:var(--brand);margin-bottom:5px}.order-summary-row{display:flex;justify-content:space-between;gap:14px;padding:4px 0}.order-summary-row span:first-child{min-width:0}.order-summary-row span:last-child{white-space:nowrap;font-weight:700}
   .order-summary-row:last-of-type{border-bottom:0}
   .order-total{display:flex;justify-content:space-between;gap:14px;margin-top:10px;padding-top:10px;border-top:2px solid var(--line);font-size:18px;font-weight:800;color:var(--brand)}
   .order-payment{margin:8px 0 0;text-align:center;font-weight:700;color:var(--accent)}
@@ -1503,14 +1503,20 @@
         var inCat = entries.filter(function(e){ return e.category.key===cat.key; });
         if (!inCat.length) return;
         var group = document.createElement("div");
-        group.className = "order-summary-row";
+        group.className = "order-summary-group";
         var groupName = document.createElement("b");
         groupName.textContent = cat[lang];
-        var groupItems = document.createElement("span");
-        groupItems.textContent = inCat.map(function(e){
-          return e.item.name[lang] + " × " + e.qty + " — " + menuPrice(e.item.price * e.qty);
-        }).join(lang === "ar" ? "، " : ", ");
-        group.appendChild(groupName); group.appendChild(groupItems);
+        group.appendChild(groupName);
+        inCat.forEach(function(e){
+          var line = document.createElement("div");
+          line.className = "order-summary-row";
+          var itemName = document.createElement("span");
+          itemName.textContent = e.item.name[lang] + " × " + e.qty;
+          var itemPrice = document.createElement("span");
+          itemPrice.textContent = menuPrice(e.item.price * e.qty);
+          line.appendChild(itemName); line.appendChild(itemPrice);
+          group.appendChild(line);
+        });
         summary.appendChild(group);
       });
       var totalRow = document.createElement("div");
