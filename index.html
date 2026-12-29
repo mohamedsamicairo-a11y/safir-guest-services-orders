@@ -370,6 +370,7 @@
   .mode-row .mode-btn .mt{min-width:0;max-width:100%}
   .mode-row .mode-btn .mt b,.mode-row .mode-btn .mt small{overflow-wrap:anywhere}
   .mode-row .mode-btn:nth-child(4),.mode-row .mode-btn:nth-child(5){grid-column:span 3}
+  .issue-group{width:100%;margin-bottom:12px}.issue-group>b{display:block;margin-bottom:7px;color:var(--brand)}
   .order-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:none}
   .order-tabs::-webkit-scrollbar{display:none}
   .order-tab{flex:1 0 auto;border:1.5px solid var(--line);background:var(--surface-2);border-radius:999px;padding:9px 13px;font-weight:700;color:var(--muted)}
@@ -465,7 +466,7 @@
         </fieldset>
 
         <fieldset id="deptBox">
-          <legend><span class="step">2</span><span data-ar="ملاحظتك تخص أنهي قسم؟" data-en="Which department is this about?" data-es="¿A qué departamento se refiere su comentario?">ملاحظتك تخص أنهي قسم؟</span></legend>
+          <legend><span class="step">2</span><span data-ar="ملاحظتك تخص أنهي أقسام؟ تقدر تختار أكتر من قسم" data-en="Which departments is this about? You can choose more than one" data-es="¿A qué departamentos se refiere? Puede elegir más de uno">ملاحظتك تخص أنهي أقسام؟ تقدر تختار أكتر من قسم</span></legend>
           <div class="chips" id="deptChips"></div>
         </fieldset>
 
@@ -838,8 +839,8 @@
 (function(){
   var lang = "ar";
   var rating = 0;
-  var dept = null;
-  var issues = {}; // key -> true
+  var depts = {}; // department key -> true
+  var issues = {}; // "department:issue" -> true
   var mode = "feedback"; // "feedback" | "request" | "roomservice" | "maintenance" | "offers" | "guide"
   var maintenance = {}; // key -> true
   var cart = {}; // canonical item key -> quantity
@@ -1089,9 +1090,9 @@
       b.type = "button";
       b.className = "chip";
       b.textContent = d[lang];
-      b.setAttribute("aria-pressed", dept===d.key ? "true" : "false");
+      b.setAttribute("aria-pressed", depts[d.key] ? "true" : "false");
       b.addEventListener("click", function(){
-        if (dept !== d.key){ dept = d.key; issues = {}; }
+        if (depts[d.key]){ delete depts[d.key]; Object.keys(issues).forEach(function(k){ if (k.indexOf(d.key + ":") === 0) delete issues[k]; }); } else depts[d.key] = true;
         renderDepts(); renderIssues(); hideError();
       });
       deptChips.appendChild(b);
@@ -1099,21 +1100,34 @@
   }
 
   function renderIssues(){
-    if (mode === "feedback") $("details").setAttribute("placeholder", (dept === "restaurant" ? T.detailsPhRestaurant : T.detailsPhFb)[lang]);
-    if (mode !== "feedback" || !dept){ issueBox.className = ""; return; }
+    if (mode === "feedback") $("details").setAttribute("placeholder", (depts.restaurant ? T.detailsPhRestaurant : T.detailsPhFb)[lang]);
+    if (mode !== "feedback" || !Object.keys(depts).length){ issueBox.className = ""; return; }
     issueBox.className = "show";
     issueChips.innerHTML = "";
-    (ISSUES[dept] || []).forEach(function(it){
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip issue";
-      b.textContent = it[lang];
-      b.setAttribute("aria-pressed", issues[it.key] ? "true" : "false");
-      b.addEventListener("click", function(){
-        if (issues[it.key]) delete issues[it.key]; else issues[it.key] = true;
-        renderIssues();
+    DEPTS.forEach(function(d){
+      if (!depts[d.key]) return;
+      var group = document.createElement("div");
+      group.className = "issue-group";
+      var title = document.createElement("b");
+      title.textContent = d[lang];
+      group.appendChild(title);
+      var row = document.createElement("div");
+      row.className = "chips";
+      (ISSUES[d.key] || []).forEach(function(it){
+        var key = d.key + ":" + it.key;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip issue";
+        b.textContent = it[lang];
+        b.setAttribute("aria-pressed", issues[key] ? "true" : "false");
+        b.addEventListener("click", function(){
+          if (issues[key]) delete issues[key]; else issues[key] = true;
+          renderIssues();
+        });
+        row.appendChild(b);
       });
-      issueChips.appendChild(b);
+      group.appendChild(row);
+      issueChips.appendChild(group);
     });
   }
 
@@ -1180,7 +1194,7 @@
     $("cardTitle").textContent = (isGuide ? T.cardTitleGuide : isOffers ? T.cardTitleOffers : isMaintenance ? T.cardTitleMaintenance : isOrder ? T.cardTitleRoomService : isReq ? T.cardTitleReq : T.cardTitleFb)[lang];
     $("cardSub").textContent = (isGuide ? T.cardSubGuide : isOffers ? T.cardSubOffers : isMaintenance ? T.cardSubMaintenance : isOrder ? T.cardSubRoomService : isReq ? T.cardSubReq : T.cardSubFb)[lang];
     $("detailsLabel").textContent = (isMaintenance ? T.detailsLabelMaintenance : isOrder ? T.detailsLabelOrder : isReq ? T.detailsLabelReq : T.detailsLabelFb)[lang];
-    $("details").setAttribute("placeholder", (isMaintenance ? T.detailsPhMaintenance : isOrder ? T.detailsPhOrder : isReq ? T.detailsPhReq : (dept === "restaurant" ? T.detailsPhRestaurant : T.detailsPhFb))[lang]);
+    $("details").setAttribute("placeholder", (isMaintenance ? T.detailsPhMaintenance : isOrder ? T.detailsPhOrder : isReq ? T.detailsPhReq : (depts.restaurant ? T.detailsPhRestaurant : T.detailsPhFb))[lang]);
     $("submitBtn").textContent = (isMaintenance ? T.sendMaintenanceBtn : isOrder ? T.sendOrderBtn : isReq ? T.sendReqBtn : T.sendBtn)[lang];
     var sm = submittedMode || mode;
     /* No copy-summary button: the summary and reference stay visible
@@ -1556,9 +1570,9 @@
     } else if (mode === "request"){
       if (!Object.keys(requests).length && !$("details").value.trim()){ showError(T.errRequest[lang]); return; }
     } else {
-      if (!rating && !dept){ showError(T.errBoth[lang]); return; }
+      if (!rating && !Object.keys(depts).length){ showError(T.errBoth[lang]); return; }
       if (!rating){ showError(T.errRating[lang]); return; }
-      if (!dept){ showError(T.errDept[lang]); return; }
+      if (!Object.keys(depts).length){ showError(T.errDept[lang]); return; }
     }
     var room = $("room").value.trim();
     if (!room){ showError(T.errRoom[lang]); $("room").classList.add("invalid"); $("room").focus(); return; }
@@ -1566,7 +1580,7 @@
 
     var details = $("details").value.trim();
     var issueKeys = Object.keys(issues);
-    var issueNames = issueKeys.map(function(k){ return issueName(dept, k); });
+    var deptKeys = Object.keys(depts); var issueNames = issueKeys.map(function(k){ var p=k.split(":"); return deptName(p[0]) + ": " + issueName(p[0], p[1]); });
 
     var isReq = mode === "request";
     var isOrder = mode === "roomservice";
@@ -1627,7 +1641,7 @@
     } else {
       rows = [
         [T.rowRating[lang], esc(rating + " / 5 — " + T.starLabels[lang][rating])],
-        [T.rowDept[lang], esc(deptName(dept))],
+        [T.rowDept[lang], esc(deptKeys.map(function(k){ return deptName(k); }).join(sep))],
         [T.rowIssues[lang], esc(issueNames.length ? issueNames.join(sep) : T.none[lang])],
         [T.rowDetails[lang], esc(details || T.none[lang])],
         [T.rowRoom[lang], esc(room)],
@@ -1721,7 +1735,7 @@
       else if (rating === 3) subject = "🟡 ملاحظة نزيل — " + roomPart + " — تقييم 3 نجوم";
       else subject = "⭐ تقييم إيجابي جديد — " + roomPart + " — تقييم " + rating + " نجوم";
 
-      var issueNamesAr = issueKeys.map(function(k){ return issueNameIn(dept, k, "ar"); });
+      var issueNamesAr = issueKeys.map(function(k){ var p=k.split(":"); return deptNameIn(p[0], "ar") + ": " + issueNameIn(p[0], p[1], "ar"); });
       payload = {
         "_subject": subject,
         "_template": "table",
@@ -1729,7 +1743,7 @@
         "نوع الرسالة": "ملاحظة / تقييم",
         "الأولوية": rating <= 2 ? T.prioHigh.ar : (rating === 3 ? T.prioMid.ar : T.prioLow.ar),
         "التقييم": rating + " / 5 — " + T.starLabels.ar[rating] + " (" + "★".repeat(rating) + "☆".repeat(5 - rating) + ")",
-        "القسم": deptNameIn(dept, "ar"),
+        "القسم": deptKeys.map(function(k){ return deptNameIn(k, "ar"); }).join("، "),
         "الموضوع": issueNamesAr.length ? issueNamesAr.join("، ") : "—",
         "رقم الغرفة": room,
         "ملاحظة النزيل": details || "—",
@@ -1800,7 +1814,7 @@
   });
 
   $("againBtn").addEventListener("click", function(){
-    rating = 0; dept = null; issues = {}; requests = {}; maintenance = {}; cart = {}; cartCategory = {}; activeOrderCat = "breakfast"; submittedMode = null; submittedRating = 0; successShown = false;
+    rating = 0; depts = {}; issues = {}; requests = {}; maintenance = {}; cart = {}; cartCategory = {}; activeOrderCat = "breakfast"; submittedMode = null; submittedRating = 0; successShown = false;
     submittedComment = ""; commentCopyState = "";
     $("reviewInvite").hidden = true;
     $("copyCommentBtn").hidden = true;
