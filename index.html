@@ -365,15 +365,15 @@
 
   /* Room service + maintenance: same Safir palette and controls */
   html,body{overflow-x:hidden}
-  .mode-row{grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
-  .mode-row .mode-btn{grid-column:span 2;min-width:0;overflow:hidden}
+  .mode-row{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;width:100%}
+  .mode-row .mode-btn{grid-column:span 2;min-width:0;width:100%;height:100%;overflow:hidden;background:#fff;border:1px solid var(--line)}
   .mode-row .mode-btn .mt{min-width:0;max-width:100%}
   .mode-row .mode-btn .mt b,.mode-row .mode-btn .mt small{overflow-wrap:anywhere}
   .mode-row .mode-btn:nth-child(4),.mode-row .mode-btn:nth-child(5){grid-column:span 3}
   .issue-group{width:100%;margin-bottom:12px}.issue-group>b{display:block;margin-bottom:7px;color:var(--brand)}
-  .order-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:none}
-  .order-tabs::-webkit-scrollbar{display:none}
-  .order-tab{flex:1 0 auto;border:1.5px solid var(--line);background:var(--surface-2);border-radius:999px;padding:9px 13px;font-weight:700;color:var(--muted)}
+  .order-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:2px 0 10px}
+  .order-tab{grid-column:span 2}.order-tab:nth-child(4),.order-tab:nth-child(5){grid-column:span 3}
+  .order-tab{min-width:0;border:1.5px solid var(--line);background:var(--surface-2);border-radius:999px;padding:9px 6px;font-weight:700;color:var(--muted);font-size:14px}
   .order-tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
   .order-tab .count{display:inline-block;min-width:21px;margin-inline-start:5px;padding:0 5px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;line-height:21px;text-align:center}
   .order-tab[aria-selected="true"] .count{background:var(--brand-blue);color:var(--brand)}
