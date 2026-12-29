@@ -1077,7 +1077,7 @@
         b.setAttribute("aria-checked", n===rating ? "true" : "false");
         b.setAttribute("aria-label", n + " / 5");
         b.addEventListener("click", function(){
-          rating = n; renderStars(); hideError();
+          rating = n; issues = {}; renderStars(); renderIssues(); hideError();
         });
         starsEl.appendChild(b);
       })(i);
@@ -1103,7 +1103,7 @@
 
   function renderIssues(){
     if (mode === "feedback") $("details").setAttribute("placeholder", (depts.restaurant ? T.detailsPhRestaurant : T.detailsPhFb)[lang]);
-    if (mode !== "feedback" || Object.keys(depts).length !== 1){ issues = {}; issueBox.className = ""; return; }
+    if (mode !== "feedback" || Object.keys(depts).length !== 1 || !rating){ issues = {}; issueBox.className = ""; return; }
     issueBox.className = "show";
     issueChips.innerHTML = "";
     DEPTS.forEach(function(d){
@@ -1115,7 +1115,7 @@
       group.appendChild(title);
       var row = document.createElement("div");
       row.className = "chips";
-      (ISSUES[d.key] || []).forEach(function(it){
+      (ISSUES[d.key] || []).filter(function(it){ var praise = it.key.indexOf("praise") !== -1; return rating >= 4 ? praise : !praise; }).forEach(function(it){
         var key = d.key + ":" + it.key;
         var b = document.createElement("button");
         b.type = "button";
