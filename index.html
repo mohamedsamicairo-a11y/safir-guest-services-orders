@@ -370,6 +370,8 @@
   .mode-row .mode-btn .mt{min-width:0;max-width:100%}
   .mode-row .mode-btn .mt b,.mode-row .mode-btn .mt small{overflow-wrap:anywhere}
   .mode-row .mode-btn:nth-child(4),.mode-row .mode-btn:nth-child(5){grid-column:span 3}
+  .mode-row .mode-btn[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:rgba(255,255,255,.85)}
+  .mode-row .mode-btn[aria-selected="true"] .mt b{color:#fff}
   .issue-group{width:100%;margin-bottom:12px}.issue-group>b{display:block;margin-bottom:7px;color:var(--brand)}
   .order-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:2px 0 10px}
   .order-tab{grid-column:span 2}.order-tab:nth-child(4),.order-tab:nth-child(5){grid-column:span 3}
