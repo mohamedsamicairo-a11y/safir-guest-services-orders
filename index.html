@@ -1374,30 +1374,56 @@
     return [];
   }
   function compactItems(list){ return list.filter(function(it){ return !!it; }); }
+  function rsItem(ar,en,es,price){ return {name:{ar:ar,en:en,es:es},desc:{ar:"",en:"",es:""},price:price}; }
   var ORDER_CATEGORIES = [
-    {key:"breakfast", ar:"الفطار", en:"Breakfast", es:"Desayuno", items:compactItems([
+    {key:"breakfast", ar:"الفطار", en:"Breakfast", es:"Desayuno", items:[
+      rsItem("فطار كونتيننتال","Continental Breakfast","Desayuno continental",550),
+      rsItem("إفطار سفير","Safir Breakfast","Desayuno Safir",580),
+      rsItem("إفطار شرقي","Oriental Breakfast","Desayuno oriental",550)
+    ]},
+    {key:"appetizers", ar:"مقبلات وسلطات", en:"Appetizers & Salads", es:"Entrantes y ensaladas",
+     items:menuSectionItems("corporate","المقبلات والسلطات").concat([
+       rsItem("مقبلات باردة","Cold Mezzah","Mezze frío",110),
+       rsItem("مقبلات ساخنة","Hot Mezzah","Mezze caliente",140)
+     ])},
+    {key:"soup", ar:"شوربة", en:"Soup", es:"Sopas", items:[
+      rsItem("شوربة العدس","Lentil Soup","Sopa de lentejas",150),
+      rsItem("شوربة الطماطم","Tomato Soup","Sopa de tomate",180),
+      rsItem("شوربة الشيف","Chef’s Soup","Sopa del chef",180)
+    ]},
+    {key:"sandwiches", ar:"ساندويتشات", en:"Sandwiches", es:"Sándwiches", items:compactItems([
+      menuItem("corporate","السندوتشات","ساندويتش برجر"),
       menuItem("corporate","السندوتشات","كلوب ساندويتش"),
-      menuItem("corporate","السندوتشات","خبز فرنسي كلاسيك"),
-      menuItem("corporate","السندوتشات","بانيني روستيكو"),
-      menuItem("beverages","المشروبات الساخنة","الشاي"),
-      menuItem("beverages","المشروبات الساخنة","قهوة تركي"),
-      menuItem("beverages","المشروبات الباردة","عصائر طازجة")
+      menuItem("corporate","السندوتشات","كلوب ساندويتش نباتي"),
+      menuItem("corporate","السندوتشات","خبز فرنسي كلاسيك")
     ])},
-    {key:"sandwiches", ar:"ساندويتشات", en:"Sandwiches", es:"Sándwiches",
-     items:menuSectionItems("corporate","السندوتشات")},
+    {key:"pizza", ar:"بيتزا", en:"Pizza", es:"Pizzas",
+     items:menuSectionItems("corporate","البيتزا")},
+    {key:"pasta", ar:"باستا", en:"Pasta", es:"Pastas",
+     items:menuSectionItems("corporate","المعكرونة")},
     {key:"mains", ar:"أطباق رئيسية", en:"Main dishes", es:"Platos principales",
-     items:menuSectionItems("corporate","الطبق الرئيسي")
-       .concat(menuSectionItems("corporate","المعكرونة"))
-       .concat(menuSectionItems("corporate","البيتزا"))
-       .concat(menuSectionItems("khatwatukum","أطباق من البيت المصري"))
-       .concat(menuSectionItems("khatwatukum","مشويات قلعة محمد علي"))},
+     items:menuSectionItems("corporate","الطبق الرئيسي").concat([
+       rsItem("سمك قاروص فيليه","Seabass Fillet","Filete de lubina",650),
+       rsItem("دجاج مشوي","Grilled Chicken","Pollo a la parrilla",480),
+       rsItem("ريش ضأن","Lamb Chops","Chuletas de cordero",1450),
+       rsItem("مشويات مشكلة","Mixed Grill","Parrillada mixta",1450),
+       rsItem("طاجن البامية","Tajin Okra","Tajín de okra",650),
+       rsItem("حمام","Pigeons","Palomas",780)
+     ])},
     {key:"drinks", ar:"مشروبات", en:"Drinks", es:"Bebidas",
      items:menuSectionItems("beverages","المشروبات الساخنة")
        .concat(menuSectionItems("beverages","المشروبات الباردة"))
        .concat(menuSectionItems("beverages","القهوة المثلجة"))
        .concat(menuSectionItems("beverages","الموكيتيلات"))},
-    {key:"desserts", ar:"حلويات", en:"Desserts", es:"Postres",
-     items:menuSectionItems("khatwatukum","حلويات شجرة الدر")}
+    {key:"desserts", ar:"حلويات", en:"Desserts", es:"Postres", items:[
+      rsItem("موس الشوكولاتة","Chocolate Mousse","Mousse de chocolate",180),
+      rsItem("كريمة الكاسترد بالكراميل","Custard Cream Caramel","Crema catalana de caramelo",160),
+      rsItem("شرائح فواكه طازجة موسمية","Seasonal Sliced Fresh Fruit","Fruta fresca de temporada",220),
+      rsItem("سلطة الفواكه الطازجة","Fresh Fruit Salad","Ensalada de fruta fresca",180),
+      rsItem("آيس كريم (3 بولات)","Ice Cream (3 Scoops)","Helado (3 bolas)",220),
+      rsItem("أم علي","Om Ali","Om Ali",160),
+      rsItem("الحلويات الشرقية","Oriental Pastries","Dulces orientales",160)
+    ]}
   ];
   function orderItemKey(item){ return item.name.ar + "|" + item.price; }
   function orderCategory(key){
